@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import EnTete from "@/components/EnTete";
 import { Alerte } from "@/components/Champ";
 import { lireSession } from "@/lib/session";
+import { marquerLues } from "@/lib/notifications";
 import { estUuid, ilYa } from "@/lib/format";
 import { urlPhoto } from "@/lib/photos";
 import { CATEGORIES_OBJET, type ResumeObjet } from "@/lib/objets";
@@ -32,6 +33,7 @@ export default async function DetailObjet({
   const { supabase, user, profil } = await lireSession();
   if (!user || !profil) redirect("/connexion");
   if (profil.statut === "bloque") redirect("/attente");
+  await marquerLues(supabase, `/objets/${id}`);
 
   const { data } = await supabase
     .from("objets")

@@ -2,6 +2,7 @@ import LectureCarte from "@/components/LectureCarte";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { lireSession } from "@/lib/session";
+import { marquerLues } from "@/lib/notifications";
 import { refuserCarte, validerCarte } from "@/app/admin/actions";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +28,7 @@ export default async function Admin() {
   const { supabase, user, profil } = await lireSession();
   if (!user || !profil) redirect("/connexion");
   if (profil.role !== "admin" || profil.statut !== "verifie") redirect("/");
+  await marquerLues(supabase, "/admin");
 
   // Cartes pas encore traitées
   const { data } = await supabase

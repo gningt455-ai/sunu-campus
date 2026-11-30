@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import Logo from "@/components/Logo";
 import BadgeMessages from "@/components/BadgeMessages";
+import Cloche from "@/components/Cloche";
 import { lireSession } from "@/lib/session";
 
 type Onglet = "accueil" | "annonces" | "objets" | "campus" | "messages" | "mur";
@@ -42,13 +43,14 @@ export default async function EnTete({ actif, peutPublier = true }: { actif?: On
   // lireSession() est mis en cache : aucune vérification supplémentaire.
   const { supabase, user } = await lireSession();
   let nonLus = 0;
+  let notifsNonLues = 0;
   if (user) {
-    const { count } = await supabase
-      .from("messages")
-      .select("id", { count: "exact", head: true })
-      .eq("lu", false)
-      .neq("expediteur_id", user.id);
+    const [{ count }, { count: notifs }] = await Promise.all([
+      supabase.from("messages").select("id", { count: "exact", head: true }).eq("lu", false).neq("expediteur_id", user.id),
+      supabase.from("notifications").select("id", { count: "exact", head: true }).eq("lu", false),
+    ]);
     nonLus = count ?? 0;
+    notifsNonLues = notifs ?? 0;
   }
 
   const lien = (href: string, nom: string, cle: Onglet) => (
@@ -99,6 +101,7 @@ export default async function EnTete({ actif, peutPublier = true }: { actif?: On
             {lien("/messages", "Messages", "messages")}
             {lien("/mur", "Anonyme", "mur")}
           </span>
+          {user && <Cloche initial={notifsNonLues} />}
           {peutPublier && (
             <Link
               href="/annonces/nouvelle"

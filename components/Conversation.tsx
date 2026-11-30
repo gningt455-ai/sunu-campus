@@ -41,6 +41,8 @@ export default function Conversation({
       .eq("conversation_id", conversationId)
       .neq("expediteur_id", moi)
       .eq("lu", false);
+    // …et la notification de cette conversation (pas d'e-mail si le message est lu sur le site)
+    await supabase.from("notifications").update({ lu: true }).eq("lien", `/messages/${conversationId}`).eq("lu", false);
   }
 
   // Temps réel : chaque nouveau message de la conversation s'affiche aussitôt
