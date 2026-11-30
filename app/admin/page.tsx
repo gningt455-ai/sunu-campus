@@ -27,7 +27,8 @@ function ilYa(date: string) {
 export default async function Admin() {
   const { supabase, user, profil } = await lireSession();
   if (!user || !profil) redirect("/connexion");
-  if (profil.role !== "admin" || profil.statut !== "verifie") redirect("/");
+  const estAdmin = profil.role === "admin";
+  if ((!estAdmin && profil.role !== "moderateur") || profil.statut !== "verifie") redirect("/");
   await marquerLues(supabase, "/admin");
 
   // Cartes pas encore traitées
@@ -40,11 +41,12 @@ export default async function Admin() {
   const demandes = (data ?? []) as unknown as Demande[];
 
   // Photos de cartes déjà traitées mais encore stockées (avant la suppression automatique)
-  const { data: aEffacer } = await supabase.rpc("photos_cartes_a_effacer");
+  // (réservé à l'admin)
+  const { data: aEffacer } = estAdmin ? await supabase.rpc("photos_cartes_a_effacer") : { data: [] };
   const nbPhotosAEffacer = ((aEffacer ?? []) as unknown[]).length;
 
   // Photos d'annonces vendues depuis plus de 14 jours et fichiers qui ne servent plus
-  const { data: nbNettoyage } = await supabase.rpc("nb_photos_a_nettoyer");
+  const { data: nbNettoyage } = estAdmin ? await supabase.rpc("nb_photos_a_nettoyer") : { data: 0 };
   const nbPhotosInutiles = typeof nbNettoyage === "number" ? nbNettoyage : 0;
 
   const { count: nbSignalements } = await supabase
@@ -68,7 +70,7 @@ export default async function Admin() {
           <Link href="/" className="text-sm font-semibold text-[#b8c4be] hover:text-white">
             ← Retour à l&apos;accueil
           </Link>
-          <h1 className="text-2xl font-extrabold">Espace administrateur</h1>
+          <h1 className="text-2xl font-extrabold">{estAdmin ? "Espace administrateur" : "Espace modération"}</h1>
           <div className="flex flex-wrap gap-3">
             <div className="w-fit rounded-xl bg-white px-4 py-3 text-encre">
               <span className="block text-2xl font-extrabold">{demandes.length}</span>
@@ -78,6 +80,12 @@ export default async function Admin() {
               <span className={`block text-2xl font-extrabold ${nbSignalements ? "text-rouge" : ""}`}>{nbSignalements ?? 0}</span>
               <span className="text-xs font-semibold">Signalements →</span>
             </Link>
+            {estAdmin && (
+            <>
+            <Link href="/admin/moderateurs" className="flex w-fit flex-col justify-center rounded-xl border border-[#3a4a43] bg-[#24332c] px-4 py-3 text-white hover:bg-[#2c3d35]">
+              <span className="text-sm font-extrabold">Modérateurs →</span>
+              <span className="text-xs text-[#b8c4be]">Nommer des étudiants de confiance</span>
+            </Link>
             <Link href="/admin/campus" className="flex w-fit flex-col justify-center rounded-xl border border-[#3a4a43] bg-[#24332c] px-4 py-3 text-white hover:bg-[#2c3d35]">
               <span className="text-sm font-extrabold">Découvrir le campus →</span>
               <span className="text-xs text-[#b8c4be]">Publier des histoires et des photos</span>
@@ -86,6 +94,8 @@ export default async function Admin() {
               <span className="text-sm font-extrabold">Lieux du campus →</span>
               <span className="text-xs text-[#b8c4be]">Pavillons, places, restos…</span>
             </Link>
+            </>
+            )}
           </div>
         </div>
       </header>

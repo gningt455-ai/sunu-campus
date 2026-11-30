@@ -11,7 +11,7 @@ export type Profil = {
   faculte: string | null;
   niveau: string | null;
   statut: "en_attente" | "verifie" | "refuse" | "bloque";
-  role: "etudiant" | "admin";
+  role: "etudiant" | "moderateur" | "admin";
 };
 
 export const lireSession = cache(async () => {

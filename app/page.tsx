@@ -62,7 +62,7 @@ export default async function Accueil() {
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6">
         <div className="flex flex-col gap-1.5">
           <span className="text-[13px] font-semibold text-vert">
-            ✓ {profil.role === "admin" ? "Administrateur" : "Étudiant vérifié"}
+            ✓ {profil.role === "admin" ? "Administrateur" : profil.role === "moderateur" ? "Modérateur" : "Étudiant vérifié"}
             {profil.faculte ? ` · ${profil.faculte}` : ""}
           </span>
           <h1 className="text-[26px] font-extrabold leading-tight tracking-tight">Salut {profil.prenom}, tu cherches quoi aujourd&apos;hui ?</h1>
@@ -130,9 +130,9 @@ export default async function Accueil() {
         </section>
 
         <div className="mt-auto flex flex-col gap-2 pt-4">
-          {profil.role === "admin" && (
+          {(profil.role === "admin" || profil.role === "moderateur") && (
             <Link href="/admin" className="flex min-h-[52px] items-center justify-center rounded-xl bg-encre font-bold text-white">
-              Espace administrateur
+              {profil.role === "admin" ? "Espace administrateur" : "Espace modération"}
             </Link>
           )}
           <form action={deconnexion}>

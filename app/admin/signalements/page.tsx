@@ -9,6 +9,16 @@ export const dynamic = "force-dynamic";
 type Signalement = { id: string; type_contenu: string; contenu_id: string; motif: string; created_at: string };
 type Auteur = { id: string; prenom: string; nom: string; statut: string };
 type Contenu = { id: string; auteur_id: string; apercu: string; lien: string | null; statut: string };
+type Apercu = {
+  type_contenu: string;
+  contenu_id: string;
+  apercu: string;
+  lien: string | null;
+  statut: string;
+  auteur_id: string | null;
+  auteur_nom: string | null;
+  auteur_statut: string | null;
+};
 
 const LIBELLES: Record<string, string> = {
   annonce: "Annonce",
@@ -23,7 +33,8 @@ const LIBELLES: Record<string, string> = {
 export default async function AdminSignalements() {
   const { supabase, user, profil } = await lireSession();
   if (!user || !profil) redirect("/connexion");
-  if (profil.role !== "admin" || profil.statut !== "verifie") redirect("/");
+  const estAdmin = profil.role === "admin";
+  if ((!estAdmin && profil.role !== "moderateur") || profil.statut !== "verifie") redirect("/");
 
   const { data } = await supabase
     .from("signalements")
@@ -41,40 +52,17 @@ export default async function AdminSignalements() {
     groupes.get(cle)!.liste.push(s);
   }
 
-  // Aperçu des contenus signalés (l'admin peut lire les tables, y compris l'auteur des messages anonymes)
-  const ids = (type: string) => [...groupes.values()].filter((g) => g.type === type).map((g) => g.contenuId);
+  // Aperçu des contenus signalés. L'auteur d'un message anonyme n'est donné qu'à l'administrateur.
+  const { data: apercus } = await supabase.rpc("apercus_signalements");
   const contenus = new Map<string, Contenu>();
-  const charger = async (type: string, table: string, colonnes: string, versContenu: (r: Record<string, string>) => Contenu) => {
-    const liste = ids(type);
-    if (liste.length === 0) return;
-    const { data: lignes } = await supabase.from(table).select(colonnes).in("id", liste);
-    for (const r of (lignes ?? []) as unknown as Record<string, string>[]) contenus.set(`${type}:${r.id}`, versContenu(r));
-  };
-  await Promise.all([
-    charger("annonce", "annonces", "id, auteur_id, titre, statut", (r) => ({ id: r.id, auteur_id: r.auteur_id, apercu: r.titre, lien: `/annonces/${r.id}`, statut: r.statut })),
-    charger("objet", "objets", "id, auteur_id, titre, nom_sur_carte, statut", (r) => ({
-      id: r.id,
-      auteur_id: r.auteur_id,
-      apercu: r.nom_sur_carte ? `${r.titre} — au nom de ${r.nom_sur_carte}` : r.titre,
-      lien: `/objets/${r.id}`,
-      statut: r.statut,
-    })),
-    charger("publication", "publications", "id, auteur_id, texte, statut", (r) => ({ id: r.id, auteur_id: r.auteur_id, apercu: r.texte, lien: `/mur/${r.id}`, statut: r.statut })),
-    charger("commentaire", "commentaires", "id, auteur_id, texte, publication_id, statut", (r) => ({
-      id: r.id,
-      auteur_id: r.auteur_id,
-      apercu: r.texte,
-      lien: `/mur/${r.publication_id}`,
-      statut: r.statut,
-    })),
-  ]);
-
-  // Noms des auteurs
-  const auteursIds = [...new Set([...contenus.values()].map((c) => c.auteur_id))];
-  const { data: auteurs } = auteursIds.length
-    ? await supabase.from("profiles").select("id, prenom, nom, statut").in("id", auteursIds)
-    : { data: [] };
-  const nomAuteur = new Map<string, Auteur>(((auteurs ?? []) as Auteur[]).map((a) => [a.id, a]));
+  const nomAuteur = new Map<string, Auteur>();
+  for (const r of (apercus ?? []) as Apercu[]) {
+    contenus.set(`${r.type_contenu}:${r.contenu_id}`, { id: r.contenu_id, auteur_id: r.auteur_id ?? "", apercu: r.apercu, lien: r.lien, statut: r.statut });
+    if (r.auteur_id && r.auteur_nom) {
+      const [prenom, ...reste] = r.auteur_nom.split(" ");
+      nomAuteur.set(r.auteur_id, { id: r.auteur_id, prenom, nom: reste.join(" "), statut: r.auteur_statut ?? "" });
+    }
+  }
 
   const liste = [...groupes.values()].sort((a, b) => b.liste.length - a.liste.length);
 
@@ -83,10 +71,10 @@ export default async function AdminSignalements() {
       <header className="bg-encre px-6 pb-6 pt-5 text-white">
         <div className="mx-auto flex max-w-3xl flex-col gap-3">
           <Link href="/admin" className="text-sm font-semibold text-[#b8c4be] hover:text-white">
-            ← Espace administrateur
+            ← {estAdmin ? "Espace administrateur" : "Espace modération"}
           </Link>
           <h1 className="text-2xl font-extrabold">Signalements ({liste.length})</h1>
-          <p className="text-sm text-[#b8c4be]">Au bout de 3 signalements, un contenu est masqué automatiquement en attendant ta décision.</p>
+          <p className="text-sm text-[#b8c4be]">Au bout de 3 signalements, un contenu est masqué automatiquement en attendant une décision.</p>
         </div>
       </header>
 
@@ -126,7 +114,7 @@ export default async function AdminSignalements() {
                     <span>
                       {auteur.prenom} {auteur.nom} {auteur.statut === "bloque" && <strong className="text-rouge">(bloqué)</strong>}
                     </span>
-                    {auteur.statut !== "bloque" && (
+                    {estAdmin && auteur.statut !== "bloque" && (
                       <form action={bloquerAuteur.bind(null, auteur.id)}>
                         <button className="rounded-md border border-rouge px-2 py-1 text-xs font-bold text-rouge">Bloquer ce compte</button>
                       </form>
