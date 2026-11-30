@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { lireSession } from "@/lib/session";
 import { marquerLues } from "@/lib/notifications";
-import { effacerAnciennesPhotos, refuserCarte, validerCarte } from "@/app/admin/actions";
+import { effacerAnciennesPhotos, nettoyerPhotos, refuserCarte, validerCarte } from "@/app/admin/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +42,10 @@ export default async function Admin() {
   // Photos de cartes déjà traitées mais encore stockées (avant la suppression automatique)
   const { data: aEffacer } = await supabase.rpc("photos_cartes_a_effacer");
   const nbPhotosAEffacer = ((aEffacer ?? []) as unknown[]).length;
+
+  // Photos d'annonces vendues depuis plus de 14 jours et fichiers qui ne servent plus
+  const { data: nbNettoyage } = await supabase.rpc("nb_photos_a_nettoyer");
+  const nbPhotosInutiles = typeof nbNettoyage === "number" ? nbNettoyage : 0;
 
   const { count: nbSignalements } = await supabase
     .from("signalements")
@@ -93,6 +97,14 @@ export default async function Admin() {
               <b>{nbPhotosAEffacer} photo{nbPhotosAEffacer > 1 ? "s" : ""} de carte</b> déjà vérifiée{nbPhotosAEffacer > 1 ? "s" : ""} encore stockée{nbPhotosAEffacer > 1 ? "s" : ""}. Elles ne servent plus.
             </p>
             <button className="rounded-xl bg-encre px-4 py-2 text-sm font-bold text-white">Les effacer</button>
+          </form>
+        )}
+        {nbPhotosInutiles > 0 && (
+          <form action={nettoyerPhotos} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#f3e0b0] bg-[#fdf1d6] p-4">
+            <p className="text-sm">
+              <b>{nbPhotosInutiles} photo{nbPhotosInutiles > 1 ? "s" : ""} inutile{nbPhotosInutiles > 1 ? "s" : ""}</b> (annonces vendues depuis plus de 14 jours, contenus supprimés). Les effacer libère de la place.
+            </p>
+            <button className="rounded-xl bg-encre px-4 py-2 text-sm font-bold text-white">Nettoyer</button>
           </form>
         )}
         {demandes.length === 0 && (

@@ -62,3 +62,15 @@ export async function effacerAnciennesPhotos() {
   }
   revalidatePath("/admin");
 }
+
+// Nettoyage des photos inutiles : annonces vendues depuis plus de 14 jours + fichiers orphelins
+export async function nettoyerPhotos() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("preparer_nettoyage_photos");
+  if (error) throw new Error(error.message);
+  const chemins = ((data ?? []) as { chemin: string }[]).map((l) => l.chemin);
+  for (let i = 0; i < chemins.length; i += 100) {
+    await supabase.storage.from("photos").remove(chemins.slice(i, i + 100));
+  }
+  revalidatePath("/admin");
+}
