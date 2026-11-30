@@ -35,6 +35,10 @@ export default async function Accueil() {
             Se connecter
           </Link>
         </div>
+        <nav className="flex justify-center gap-5 text-[13px] font-semibold text-gris">
+          <Link href="/charte">Charte d&apos;utilisation</Link>
+          <Link href="/confidentialite">Confidentialité</Link>
+        </nav>
       </main>
     );
   }
@@ -140,6 +144,10 @@ export default async function Accueil() {
               Se déconnecter
             </button>
           </form>
+          <nav className="flex justify-center gap-5 pb-2 text-[13px] font-semibold text-gris">
+            <Link href="/charte">Charte d&apos;utilisation</Link>
+            <Link href="/confidentialite">Confidentialité</Link>
+          </nav>
         </div>
       </main>
     </>

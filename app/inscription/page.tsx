@@ -121,7 +121,17 @@ export default function Inscription() {
 
         <label className="flex items-start gap-3 text-[13px] leading-relaxed text-gris">
           <input type="checkbox" name="charte" className="mt-0.5 h-5 w-5 accent-[#0e6b4e]" />
-          J&apos;accepte la charte de Sunu Campus : respect des autres, aucun contenu interdit, pas de vente de codifications.
+          <span>
+            J&apos;accepte la{" "}
+            <Link href="/charte" target="_blank" className="font-bold text-vert underline">
+              charte d&apos;utilisation
+            </Link>{" "}
+            et la{" "}
+            <Link href="/confidentialite" target="_blank" className="font-bold text-vert underline">
+              politique de confidentialité
+            </Link>{" "}
+            de Sunu Campus.
+          </span>
         </label>
 
         <Alerte type="succes">
