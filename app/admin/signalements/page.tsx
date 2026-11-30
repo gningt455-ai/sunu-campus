@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { lireSession } from "@/lib/session";
+import { exigerDoubleAuth, lireSession } from "@/lib/session";
 import { ilYa } from "@/lib/format";
 import { bloquerAuteur, traiterSignalement } from "./actions";
 
@@ -35,6 +35,7 @@ export default async function AdminSignalements() {
   if (!user || !profil) redirect("/connexion");
   const estAdmin = profil.role === "admin";
   if ((!estAdmin && profil.role !== "moderateur") || profil.statut !== "verifie") redirect("/");
+  await exigerDoubleAuth(supabase);
 
   const { data } = await supabase
     .from("signalements")

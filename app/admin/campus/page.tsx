@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import FormulaireHistoire from "@/components/FormulaireHistoire";
-import { lireSession } from "@/lib/session";
+import { exigerDoubleAuth, lireSession } from "@/lib/session";
 import { urlPhoto } from "@/lib/photos";
 import { basculerPublication, supprimerHistoire } from "./actions";
 
@@ -13,6 +13,7 @@ export default async function AdminCampus() {
   const { supabase, user, profil } = await lireSession();
   if (!user || !profil) redirect("/connexion");
   if (profil.role !== "admin" || profil.statut !== "verifie") redirect("/");
+  await exigerDoubleAuth(supabase);
 
   const { data } = await supabase
     .from("histoires")

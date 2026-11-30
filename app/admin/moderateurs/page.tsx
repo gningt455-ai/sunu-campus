@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { lireSession } from "@/lib/session";
+import { exigerDoubleAuth, lireSession } from "@/lib/session";
 import { definirModerateur } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -11,6 +11,7 @@ export default async function AdminModerateurs({ searchParams }: { searchParams:
   const { supabase, user, profil } = await lireSession();
   if (!user || !profil) redirect("/connexion");
   if (profil.role !== "admin" || profil.statut !== "verifie") redirect("/");
+  await exigerDoubleAuth(supabase);
 
   const { q } = await searchParams;
   const recherche = (q ?? "").trim().replace(/[%_,()]/g, " ").trim().slice(0, 40);

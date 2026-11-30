@@ -21,7 +21,8 @@ export default function Connexion() {
     if (!email || !password) return setErreur("Indique ton e-mail et ton mot de passe.");
 
     setChargement(true);
-    const { error } = await createClient().auth.signInWithPassword({ email, password });
+    const supabase = createClient();
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
       setChargement(false);
       const m = error.message.toLowerCase();
@@ -30,6 +31,13 @@ export default function Connexion() {
           ? "Confirme d'abord ton e-mail grâce au lien reçu."
           : "E-mail ou mot de passe incorrect."
       );
+    }
+    // Compte protégé par la double authentification (admin, modérateurs) : demander le code
+    const { data: niveau } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (niveau?.nextLevel === "aal2" && niveau.currentLevel !== "aal2") {
+      router.push("/securite");
+      router.refresh();
+      return;
     }
     // La page d'accueil redirige selon le statut du compte
     router.push("/");

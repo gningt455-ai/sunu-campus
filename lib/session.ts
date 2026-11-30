@@ -2,6 +2,7 @@
 // - getClaims() vérifie le jeton de session localement : pas d'aller-retour vers Supabase.
 // - cache() : un seul calcul par page, même si l'en-tête et la page l'appellent tous les deux.
 import { cache } from "react";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 export type Profil = {
@@ -28,3 +29,10 @@ export const lireSession = cache(async () => {
 
   return { supabase, user: { id }, profil };
 });
+
+// Admin et modérateurs : l'accès exige la double authentification (code de Google Authenticator).
+// Sans code validé pendant cette connexion, on renvoie vers /securite.
+export async function exigerDoubleAuth(supabase: Awaited<ReturnType<typeof createClient>>) {
+  const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (data?.currentLevel !== "aal2") redirect("/securite");
+}

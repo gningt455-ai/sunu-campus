@@ -1,7 +1,7 @@
 import LectureCarte from "@/components/LectureCarte";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { lireSession } from "@/lib/session";
+import { exigerDoubleAuth, lireSession } from "@/lib/session";
 import { marquerLues } from "@/lib/notifications";
 import { effacerAnciennesPhotos, nettoyerPhotos, refuserCarte, validerCarte } from "@/app/admin/actions";
 
@@ -29,6 +29,7 @@ export default async function Admin() {
   if (!user || !profil) redirect("/connexion");
   const estAdmin = profil.role === "admin";
   if ((!estAdmin && profil.role !== "moderateur") || profil.statut !== "verifie") redirect("/");
+  await exigerDoubleAuth(supabase);
   await marquerLues(supabase, "/admin");
 
   // Cartes pas encore traitées

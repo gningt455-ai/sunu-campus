@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Alerte } from "@/components/Champ";
-import { lireSession } from "@/lib/session";
+import { exigerDoubleAuth, lireSession } from "@/lib/session";
 import { lieuxParType, TYPES_LIEU, type Lieu } from "@/lib/lieux";
 import { ajouterLieu, supprimerLieu } from "./actions";
 
@@ -17,6 +17,7 @@ export default async function AdminLieux({ searchParams }: { searchParams: Promi
   const { supabase, user, profil } = await lireSession();
   if (!user || !profil) redirect("/connexion");
   if (profil.role !== "admin" || profil.statut !== "verifie") redirect("/");
+  await exigerDoubleAuth(supabase);
 
   const { ajoute, erreur } = await searchParams;
   const { data } = await supabase.from("lieux").select("id, nom, type");
