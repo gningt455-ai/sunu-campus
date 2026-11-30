@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { lireSession } from "@/lib/session";
 import { marquerLues } from "@/lib/notifications";
-import { refuserCarte, validerCarte } from "@/app/admin/actions";
+import { effacerAnciennesPhotos, refuserCarte, validerCarte } from "@/app/admin/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +38,10 @@ export default async function Admin() {
     .order("updated_at", { ascending: true });
 
   const demandes = (data ?? []) as unknown as Demande[];
+
+  // Photos de cartes déjà traitées mais encore stockées (avant la suppression automatique)
+  const { data: aEffacer } = await supabase.rpc("photos_cartes_a_effacer");
+  const nbPhotosAEffacer = ((aEffacer ?? []) as unknown[]).length;
 
   const { count: nbSignalements } = await supabase
     .from("signalements")
@@ -83,6 +87,14 @@ export default async function Admin() {
       </header>
 
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-6 py-6">
+        {nbPhotosAEffacer > 0 && (
+          <form action={effacerAnciennesPhotos} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#f3e0b0] bg-[#fdf1d6] p-4">
+            <p className="text-sm">
+              <b>{nbPhotosAEffacer} photo{nbPhotosAEffacer > 1 ? "s" : ""} de carte</b> déjà vérifiée{nbPhotosAEffacer > 1 ? "s" : ""} encore stockée{nbPhotosAEffacer > 1 ? "s" : ""}. Elles ne servent plus.
+            </p>
+            <button className="rounded-xl bg-encre px-4 py-2 text-sm font-bold text-white">Les effacer</button>
+          </form>
+        )}
         {demandes.length === 0 && (
           <p className="rounded-2xl border border-[#e1e5e2] bg-white p-8 text-center text-gris">Toutes les cartes ont été traitées.</p>
         )}
