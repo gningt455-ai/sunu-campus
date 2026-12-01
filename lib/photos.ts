@@ -1,7 +1,10 @@
 // Photos des annonces, objets et histoires (bucket public « photos »)
 
-// Adresse publique d'une photo à partir de son chemin dans le bucket
+// Adresse publique d'une photo à partir de son chemin dans le bucket.
+// Une adresse complète (https://…) est gardée telle quelle : photos libres de droits
+// hébergées par Wikimedia Commons, utilisées dans « Découvrir le campus ».
 export function urlPhoto(chemin: string): string {
+  if (chemin.startsWith("https://")) return chemin;
   return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/photos/${chemin}`;
 }
 
