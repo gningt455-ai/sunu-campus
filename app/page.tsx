@@ -7,6 +7,7 @@ import CarteAnnonce, { type ResumeAnnonce } from "@/components/CarteAnnonce";
 import AlerteCarteTrouvee from "@/components/AlerteCarteTrouvee";
 import { cartesTrouveesPour } from "@/lib/objets";
 import { lireSession, peutAgir } from "@/lib/session";
+import { espaceCoudActif, type Communique } from "@/lib/coud";
 import { deconnexion } from "@/app/actions";
 
 export const dynamic = "force-dynamic";
@@ -45,6 +46,8 @@ export default async function Accueil() {
 
   // Compte pas encore vérifié
   if (!peutAgir(profil.statut)) redirect("/attente");
+  // Les agents du COUD arrivent directement dans leur bureau des communiqués
+  if (profil.role === "coud") redirect("/coud/gestion");
 
   // Compte vérifié : accueil avec catégories et dernières annonces
   const [{ data: categories }, { data: dernieres }, mesCartes] = await Promise.all([
@@ -57,6 +60,21 @@ export default async function Accueil() {
       .limit(8),
     cartesTrouveesPour(supabase, profil.prenom, profil.nom),
   ]);
+
+  // Dernier communiqué urgent ou épinglé du COUD (7 derniers jours), si l'espace est ouvert
+  type AlerteCoud = Pick<Communique, "id" | "titre" | "categorie">;
+  let alerteCoud: AlerteCoud | null = null;
+  if (await espaceCoudActif(supabase)) {
+    const { data } = await supabase
+      .from("communiques")
+      .select("id, titre, categorie")
+      .or("categorie.eq.urgence,epingle.eq.true")
+      .gte("created_at", new Date(Date.now() - 7 * 86400000).toISOString())
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    alerteCoud = (data as AlerteCoud | null) ?? null;
+  }
   // Les offres de nourriture « aujourd'hui seulement » disparaissent des listes après 24 h
   const annonces = ((dernieres ?? []) as unknown as ResumeAnnonce[]).filter((a) => !offreDuJourExpiree(a));
 
@@ -76,6 +94,14 @@ export default async function Accueil() {
           <p className="rounded-xl border border-[#f3e0b0] bg-[#fdf1d6] px-4 py-3 text-sm">
             Bienvenue sur Sunu Campus ! Ta carte étudiant est en cours de vérification. Tu peux déjà tout utiliser.
           </p>
+        )}
+        {alerteCoud && (
+          <Link href={`/coud/${alerteCoud.id}`} className="rounded-2xl border border-[#f09595] bg-[#fcebeb] px-4 py-3">
+            <span className="block text-[12px] font-bold text-[#a32d2d]">
+              COUD{alerteCoud.categorie === "urgence" ? " · Urgent" : ""}
+            </span>
+            <span className="block font-bold text-[#501313]">{alerteCoud.titre}</span>
+          </Link>
         )}
         <AlerteCarteTrouvee objets={mesCartes} />
 

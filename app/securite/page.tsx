@@ -17,7 +17,7 @@ export default async function Securite() {
       <div className="flex flex-col gap-1.5">
         <h1 className="text-[26px] font-extrabold tracking-tight">Double authentification</h1>
         <p className="text-sm text-gris">
-          Pour protéger l&apos;espace {profil.role === "moderateur" ? "modération" : "administrateur"}, un code de ton téléphone est demandé en plus du
+          Pour protéger l&apos;espace {profil.role === "moderateur" ? "modération" : profil.role === "coud" ? "COUD" : "administrateur"}, un code de ton téléphone est demandé en plus du
           mot de passe.
         </p>
       </div>

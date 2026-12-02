@@ -3,9 +3,10 @@ import Link from "next/link";
 import Logo from "@/components/Logo";
 import BadgeMessages from "@/components/BadgeMessages";
 import Cloche from "@/components/Cloche";
+import { espaceCoudActif } from "@/lib/coud";
 import { lireSession } from "@/lib/session";
 
-type Onglet = "accueil" | "annonces" | "objets" | "campus" | "messages" | "mur";
+type Onglet = "accueil" | "annonces" | "objets" | "campus" | "coud" | "messages" | "mur";
 
 // Icônes simples (traits) de la barre du bas
 const ICONES: Record<Onglet, ReactNode> = {
@@ -35,6 +36,12 @@ const ICONES: Record<Onglet, ReactNode> = {
       <path d="M9 21v-6h6v6" />
     </>
   ),
+  coud: (
+    <>
+      <path d="M3 21h18M4 21V9l8-5 8 5v12" />
+      <path d="M8 21v-8M12 21v-8M16 21v-8M3 9h18" />
+    </>
+  ),
 };
 
 // Barre du haut des pages connectées
@@ -44,6 +51,8 @@ export default async function EnTete({ actif, peutPublier = true }: { actif?: On
   const { supabase, user } = await lireSession();
   let nonLus = 0;
   let notifsNonLues = 0;
+  // Quand l'espace COUD est ouvert, son onglet remplace « Campus » (les histoires restent sur l'Accueil)
+  const coud = await espaceCoudActif(supabase);
   if (user) {
     const [{ count }, { count: notifs }] = await Promise.all([
       supabase.from("messages").select("id", { count: "exact", head: true }).eq("lu", false).neq("expediteur_id", user.id),
@@ -113,7 +122,7 @@ export default async function EnTete({ actif, peutPublier = true }: { actif?: On
               Publier
             </Link>
           )}
-          <span className="hidden sm:contents">{lien("/campus", "Campus", "campus")}</span>
+          <span className="hidden sm:contents">{coud ? lien("/coud", "COUD", "coud") : lien("/campus", "Campus", "campus")}</span>
         </nav>
       </div>
     </header>
@@ -125,7 +134,7 @@ export default async function EnTete({ actif, peutPublier = true }: { actif?: On
           {ongletBas("/objets", "Objets", "objets", ICONES.objets)}
           {ongletBas("/messages", "Messages", "messages", ICONES.messages)}
           {ongletBas("/mur", "Anonyme", "mur", ICONES.mur)}
-          {ongletBas("/campus", "Campus", "campus", ICONES.campus)}
+          {coud ? ongletBas("/coud", "COUD", "coud", ICONES.coud) : ongletBas("/campus", "Campus", "campus", ICONES.campus)}
         </div>
       </nav>
     </>

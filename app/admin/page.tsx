@@ -83,6 +83,10 @@ export default async function Admin() {
             </Link>
             {estAdmin && (
             <>
+            <Link href="/admin/coud" className="flex w-fit flex-col justify-center rounded-xl border border-[#3a4a43] bg-[#24332c] px-4 py-3 text-white hover:bg-[#2c3d35]">
+              <span className="text-sm font-extrabold">Espace COUD →</span>
+              <span className="text-xs text-[#b8c4be]">Ouvrir l&apos;espace, comptes du bureau</span>
+            </Link>
             <Link href="/admin/moderateurs" className="flex w-fit flex-col justify-center rounded-xl border border-[#3a4a43] bg-[#24332c] px-4 py-3 text-white hover:bg-[#2c3d35]">
               <span className="text-sm font-extrabold">Modérateurs →</span>
               <span className="text-xs text-[#b8c4be]">Nommer des étudiants de confiance</span>
