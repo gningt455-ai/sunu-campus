@@ -22,7 +22,7 @@ export default function CarteCommunique({ c }: { c: Communique }) {
           <span className={`rounded-full px-2 py-0.5 ${cat.badge}`}>{cat.nom}</span>
         </div>
         <h2 className={`text-[17px] font-extrabold leading-snug ${urgent ? "text-[#501313]" : ""}`}>{c.titre}</h2>
-        <p className={`line-clamp-3 text-sm ${urgent ? "text-[#791f1f]" : "text-gris"}`}>{c.texte}</p>
+        <p className={`line-clamp-4 whitespace-pre-line text-sm ${urgent ? "text-[#791f1f]" : "text-gris"}`}>{c.texte}</p>
         <p className="text-[12px] text-gris">
           {ilYa(c.created_at)} · vu par {c.vues} étudiant{c.vues > 1 ? "s" : ""}
         </p>
