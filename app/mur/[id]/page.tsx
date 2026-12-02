@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import EnTete from "@/components/EnTete";
 import CartePublication from "@/components/CartePublication";
 import { Alerte } from "@/components/Champ";
-import { lireSession } from "@/lib/session";
+import { lireSession, peutAgir } from "@/lib/session";
 import { estUuid, ilYa } from "@/lib/format";
 import { MOTIFS_MUR, type Commentaire, type Publication } from "@/lib/mur";
 import { commenter, signaler, supprimerCommentaire } from "../actions";
@@ -23,7 +23,7 @@ export default async function PagePublication({
 
   const { supabase, user, profil } = await lireSession();
   if (!user || !profil) redirect("/connexion");
-  if (profil.statut !== "verifie") redirect("/attente");
+  if (!peutAgir(profil.statut)) redirect("/attente");
 
   const [{ data: pub }, { data: coms }] = await Promise.all([
     supabase.from("mur").select("id, categorie, texte, created_at, nb_reactions, nb_commentaires, j_aime, est_a_moi").eq("id", id).maybeSingle(),

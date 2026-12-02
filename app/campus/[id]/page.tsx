@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import EnTete from "@/components/EnTete";
-import { lireSession } from "@/lib/session";
+import { lireSession, peutAgir } from "@/lib/session";
 import { estUuid } from "@/lib/format";
 import { urlPhoto } from "@/lib/photos";
 
@@ -30,7 +30,7 @@ export default async function PageHistoire({ params }: { params: Promise<{ id: s
 
   return (
     <>
-      <EnTete actif="campus" peutPublier={profil.statut === "verifie"} />
+      <EnTete actif="campus" peutPublier={peutAgir(profil.statut)} />
       <article className="flex flex-1 flex-col">
         {/* Grande photo de couverture */}
         <div className="relative bg-encre">

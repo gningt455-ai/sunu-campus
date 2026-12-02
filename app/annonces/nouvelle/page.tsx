@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import EnTete from "@/components/EnTete";
 import FormulaireAnnonce from "@/components/FormulaireAnnonce";
-import { lireSession } from "@/lib/session";
+import { lireSession, peutAgir } from "@/lib/session";
 import { lieuxEnBoutons, type Lieu } from "@/lib/lieux";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function NouvelleAnnonce() {
   const { supabase, user, profil } = await lireSession();
   if (!user || !profil) redirect("/connexion");
-  if (profil.statut !== "verifie") redirect("/attente");
+  if (!peutAgir(profil.statut)) redirect("/attente");
 
   const [{ data: categories }, { data: lieux }, { data: dernier }] = await Promise.all([
     supabase.from("categories").select("id, nom, slug").order("ordre"),

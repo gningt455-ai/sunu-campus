@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import EnTete from "@/components/EnTete";
 import { offreDuJourExpiree } from "@/lib/annonces";
 import CarteAnnonce, { type ResumeAnnonce } from "@/components/CarteAnnonce";
-import { lireSession } from "@/lib/session";
+import { lireSession, peutAgir } from "@/lib/session";
 import { estUuid } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -60,7 +60,7 @@ export default async function Annonces({ searchParams }: { searchParams: Filtres
 
   return (
     <>
-      <EnTete actif="annonces" peutPublier={profil.statut === "verifie"} />
+      <EnTete actif="annonces" peutPublier={peutAgir(profil.statut)} />
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-4 py-5">
         <h1 className="text-2xl font-extrabold tracking-tight">Annonces</h1>
 
@@ -107,7 +107,7 @@ export default async function Annonces({ searchParams }: { searchParams: Filtres
         {annonces.length === 0 ? (
           <div className="rounded-2xl border border-[#e1e5e2] bg-white p-8 text-center text-gris">
             Aucune annonce pour l&apos;instant.
-            {profil.statut === "verifie" && (
+            {peutAgir(profil.statut) && (
               <Link href="/annonces/nouvelle" className="mt-2 block font-bold text-vert">
                 Publier la première
               </Link>

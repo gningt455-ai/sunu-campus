@@ -6,7 +6,7 @@ import { offreDuJourExpiree } from "@/lib/annonces";
 import CarteAnnonce, { type ResumeAnnonce } from "@/components/CarteAnnonce";
 import AlerteCarteTrouvee from "@/components/AlerteCarteTrouvee";
 import { cartesTrouveesPour } from "@/lib/objets";
-import { lireSession } from "@/lib/session";
+import { lireSession, peutAgir } from "@/lib/session";
 import { deconnexion } from "@/app/actions";
 
 export const dynamic = "force-dynamic";
@@ -44,7 +44,7 @@ export default async function Accueil() {
   }
 
   // Compte pas encore vérifié
-  if (profil.statut !== "verifie") redirect("/attente");
+  if (!peutAgir(profil.statut)) redirect("/attente");
 
   // Compte vérifié : accueil avec catégories et dernières annonces
   const [{ data: categories }, { data: dernieres }, mesCartes] = await Promise.all([
@@ -72,6 +72,11 @@ export default async function Accueil() {
           <h1 className="text-[26px] font-extrabold leading-tight tracking-tight">Salut {profil.prenom}, tu cherches quoi aujourd&apos;hui ?</h1>
         </div>
 
+        {profil.statut === "en_attente" && (
+          <p className="rounded-xl border border-[#f3e0b0] bg-[#fdf1d6] px-4 py-3 text-sm">
+            Bienvenue sur Sunu Campus ! Ta carte étudiant est en cours de vérification. Tu peux déjà tout utiliser.
+          </p>
+        )}
         <AlerteCarteTrouvee objets={mesCartes} />
 
         <form action="/annonces" className="flex gap-2">

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import EnTete from "@/components/EnTete";
 import { Alerte } from "@/components/Champ";
-import { lireSession } from "@/lib/session";
+import { lireSession, peutAgir } from "@/lib/session";
 import { marquerLues } from "@/lib/notifications";
 import { estUuid, ilYa } from "@/lib/format";
 import { urlPhoto } from "@/lib/photos";
@@ -46,7 +46,7 @@ export default async function DetailObjet({
   const o = data as unknown as Objet;
 
   const estAMoi = o.auteur_id === user.id;
-  const verifie = profil.statut === "verifie";
+  const verifie = peutAgir(profil.statut);
   const trouve = o.sens === "trouve";
   const initiales = `${o.profiles?.prenom?.[0] ?? ""}${o.profiles?.nom?.[0] ?? ""}`.toUpperCase();
   const date = o.date_evenement ? new Date(o.date_evenement).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) : null;

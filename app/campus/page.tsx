@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import EnTete from "@/components/EnTete";
-import { lireSession } from "@/lib/session";
+import { lireSession, peutAgir } from "@/lib/session";
 import { urlPhoto } from "@/lib/photos";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +23,7 @@ export default async function DecouvrirCampus() {
 
   return (
     <>
-      <EnTete actif="campus" peutPublier={profil.statut === "verifie"} />
+      <EnTete actif="campus" peutPublier={peutAgir(profil.statut)} />
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6">
         <div className="flex flex-col gap-1.5">
           <span className="text-[13px] font-bold uppercase tracking-wide text-vert">Découvrir le campus</span>

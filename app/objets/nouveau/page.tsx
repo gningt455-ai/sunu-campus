@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import EnTete from "@/components/EnTete";
 import FormulaireObjet from "@/components/FormulaireObjet";
-import { lireSession } from "@/lib/session";
+import { lireSession, peutAgir } from "@/lib/session";
 import type { Lieu } from "@/lib/lieux";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function DeclarerObjet({ searchParams }: { searchParams: Promise<{ sens?: string }> }) {
   const { supabase, user, profil } = await lireSession();
   if (!user || !profil) redirect("/connexion");
-  if (profil.statut !== "verifie") redirect("/attente");
+  if (!peutAgir(profil.statut)) redirect("/attente");
 
   const { sens } = await searchParams;
   const { data: lieux } = await supabase.from("lieux").select("id, nom, type");

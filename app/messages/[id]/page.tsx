@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import Conversation, { type Message } from "@/components/Conversation";
-import { lireSession } from "@/lib/session";
+import { lireSession, peutAgir } from "@/lib/session";
 import { marquerLues } from "@/lib/notifications";
 import { estUuid, formatPrix } from "@/lib/format";
 import { urlPhoto } from "@/lib/photos";
@@ -26,7 +26,7 @@ export default async function PageConversation({ params }: { params: Promise<{ i
 
   const { supabase, user, profil } = await lireSession();
   if (!user || !profil) redirect("/connexion");
-  if (profil.statut !== "verifie") redirect("/attente");
+  if (!peutAgir(profil.statut)) redirect("/attente");
   await marquerLues(supabase, `/messages/${id}`);
 
   const { data } = await supabase

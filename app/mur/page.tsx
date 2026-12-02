@@ -4,7 +4,7 @@ import EnTete from "@/components/EnTete";
 import CartePublication from "@/components/CartePublication";
 import IconeMasque from "@/components/IconeMasque";
 import { Alerte } from "@/components/Champ";
-import { lireSession } from "@/lib/session";
+import { lireSession, peutAgir } from "@/lib/session";
 import { CATEGORIES_MUR, type CategorieMur, type Publication } from "@/lib/mur";
 import { publier } from "./actions";
 
@@ -23,7 +23,7 @@ type Filtres = Promise<{ categorie?: string; tri?: string; erreur?: string; publ
 export default async function MessagesAnonymes({ searchParams }: { searchParams: Filtres }) {
   const { supabase, user, profil } = await lireSession();
   if (!user || !profil) redirect("/connexion");
-  if (profil.statut !== "verifie") redirect("/attente");
+  if (!peutAgir(profil.statut)) redirect("/attente");
 
   const params = await searchParams;
   const categorie = params.categorie && params.categorie in CATEGORIES_MUR ? (params.categorie as CategorieMur) : null;

@@ -36,3 +36,9 @@ export async function exigerDoubleAuth(supabase: Awaited<ReturnType<typeof creat
   const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   if (data?.currentLevel !== "aal2") redirect("/securite");
 }
+
+// Un étudiant peut tout faire dès son inscription, sans attendre la vérification de sa carte.
+// S'il envoie une fausse carte, l'admin la refuse : le compte passe en « refusé » et perd l'accès.
+export function peutAgir(statut: Profil["statut"]): boolean {
+  return statut === "verifie" || statut === "en_attente";
+}

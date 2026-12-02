@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import EnTete from "@/components/EnTete";
 import { Alerte } from "@/components/Champ";
-import { lireSession } from "@/lib/session";
+import { lireSession, peutAgir } from "@/lib/session";
 import { estUuid, formatPrix, ilYa } from "@/lib/format";
 import { urlPhoto } from "@/lib/photos";
 import { basculerFavori, changerStatut, ouvrirConversation, signalerAnnonce, supprimerAnnonce } from "./actions";
@@ -52,7 +52,7 @@ export default async function DetailAnnonce({
   const a = data as unknown as Annonce;
 
   const estAMoi = a.auteur_id === user.id;
-  const verifie = profil.statut === "verifie";
+  const verifie = peutAgir(profil.statut);
 
   const [{ data: favori }, { count: nbAnnoncesVendeur }] = await Promise.all([
     supabase.from("favoris").select("id").eq("user_id", user.id).eq("annonce_id", a.id).maybeSingle(),

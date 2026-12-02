@@ -74,7 +74,8 @@ export default function Inscription() {
     // 2. Envoi de la carte étudiant
     const erreurCarte = await envoyerCarte(supabase, data.user.id, photo as File, numeroCarte);
     // En cas d'échec, la page d'attente proposera de renvoyer la carte
-    router.push(erreurCarte ? "/attente?carte=echec" : "/attente");
+    // Directement à l'accueil : la carte sera vérifiée plus tard par l'admin
+    router.push(erreurCarte ? "/attente?carte=echec" : "/");
     router.refresh();
   }
 

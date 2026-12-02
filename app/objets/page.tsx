@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import EnTete from "@/components/EnTete";
 import AlerteCarteTrouvee from "@/components/AlerteCarteTrouvee";
-import { lireSession } from "@/lib/session";
+import { lireSession, peutAgir } from "@/lib/session";
 import { ilYa } from "@/lib/format";
 import { urlPhoto } from "@/lib/photos";
 import { CATEGORIES_OBJET, cartesTrouveesPour, type CategorieObjet, type ResumeObjet } from "@/lib/objets";
@@ -45,11 +45,11 @@ export default async function ObjetsPerdus({ searchParams }: { searchParams: Fil
 
   return (
     <>
-      <EnTete actif="objets" peutPublier={profil.statut === "verifie"} />
+      <EnTete actif="objets" peutPublier={peutAgir(profil.statut)} />
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-4 py-5">
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-2xl font-extrabold tracking-tight">Objets perdus</h1>
-          {profil.statut === "verifie" && (
+          {peutAgir(profil.statut) && (
             <Link href="/objets/nouveau" className="rounded-full bg-jaune px-4 py-2 text-sm font-extrabold">
               + Déclarer
             </Link>

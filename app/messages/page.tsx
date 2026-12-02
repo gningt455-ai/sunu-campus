@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import EnTete from "@/components/EnTete";
-import { lireSession } from "@/lib/session";
+import { lireSession, peutAgir } from "@/lib/session";
 import { ilYa } from "@/lib/format";
 import { urlPhoto } from "@/lib/photos";
 
@@ -23,7 +23,7 @@ type Msg = { conversation_id: string; texte: string; expediteur_id: string; lu: 
 export default async function Messages() {
   const { supabase, user, profil } = await lireSession();
   if (!user || !profil) redirect("/connexion");
-  if (profil.statut !== "verifie") redirect("/attente");
+  if (!peutAgir(profil.statut)) redirect("/attente");
 
   const { data } = await supabase
     .from("conversations")
